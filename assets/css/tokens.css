@@ -1,0 +1,82 @@
+/* ==========================================================================
+   دیجی کیلومتر — توکن‌های طراحی
+   همه رنگ‌ها، شعاع‌ها، سایه‌ها و اندازه‌های فونت از همین‌جا کنترل می‌شوند.
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/Vazirmatn.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* رنگ‌های برند */
+    --brand: #e51b2b;
+    --brand-dark: #c81020;
+    --brand-soft: #fdecee;
+    --brand-ink: #8f0c18;
+
+    /* خنثی‌ها */
+    --white: #ffffff;
+    --surface: #f5f6f9;
+    --surface-2: #eef0f4;
+    --ink: #151515;
+    --muted: #777777;
+    --line: #e5e7eb;
+    --line-strong: #d3d7de;
+
+    /* تیره */
+    --night: #11151d;
+    --night-800: #171c25;
+    --night-700: #252a33;
+    --night-line: rgba(255, 255, 255, 0.09);
+
+    /* وضعیت‌ها */
+    --success: #12805c;
+    --success-soft: #e7f5ef;
+    --warning: #b45309;
+    --warning-soft: #fdf2e3;
+    --info: #1d4ed8;
+    --info-soft: #e8eefc;
+
+    /* شعاع گوشه‌ها */
+    --radius-xs: 8px;
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --radius-pill: 999px;
+
+    /* سایه‌ها */
+    --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 26px -16px rgba(16, 24, 40, 0.18);
+    --shadow-lift: 0 18px 42px -18px rgba(16, 24, 40, 0.32);
+    --shadow-pop: 0 24px 60px -24px rgba(16, 24, 40, 0.4);
+
+    /* چیدمان */
+    --container: 1320px;
+    --gutter: 16px;
+    --header-h: 78px;
+
+    /* تایپوگرافی */
+    --font: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-base: 15.5px;
+    --fs-md: 17px;
+    --fs-lg: 20px;
+    --fs-xl: clamp(22px, 2.2vw, 30px);
+    --fs-2xl: clamp(26px, 3vw, 38px);
+    --fs-3xl: clamp(30px, 4vw, 48px);
+
+    /* حرکت */
+    --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+    --speed: 0.22s;
+
+    /* لایه‌ها */
+    --z-header: 60;
+    --z-drawer: 90;
+    --z-dropdown: 70;
+    --z-toast: 120;
+}

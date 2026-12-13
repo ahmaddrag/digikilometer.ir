@@ -1,80 +1,44 @@
 name: app
 
 services:
-  db:
-    image: mysql:8.0
-    restart: on-failure
-    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
-    environment:
-      MYSQL_ROOT_PASSWORD: digi_root_dev
-      MYSQL_DATABASE: digikilometer
-      MYSQL_USER: digi
-      MYSQL_PASSWORD: digi_dev_password
-    volumes:
-      - db_data:/var/lib/mysql
-    healthcheck:
-      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u digi -pdigi_dev_password --silent']
-      interval: 5s
-      timeout: 5s
-      retries: 24
-      start_period: 25s
-
-  setup:
-    build:
-      context: '${BASE44_PROJECT_ROOT:-.}'
-      dockerfile: Dockerfile
-    restart: 'no'
-    working_dir: /app
-    volumes:
-      - '${BASE44_PROJECT_ROOT:-.}:/app'
-    environment:
-      DB_HOST: db
-      DB_PORT: '3306'
-      DB_DATABASE: digikilometer
-      DB_USERNAME: digi
-      DB_PASSWORD: digi_dev_password
-      APP_DEBUG: '1'
-    env_file:
-      - ./.env.base44-defaults
-      - /run/base44/app.env
-    command: ['sh', '-ec', 'php database/install.php']
-    depends_on:
-      db:
-        condition: service_healthy
-
   web:
-    build:
-      context: '${BASE44_PROJECT_ROOT:-.}'
-      dockerfile: Dockerfile
+    image: nginx:alpine
     restart: on-failure
-    working_dir: /app
-    volumes:
-      - '${BASE44_PROJECT_ROOT:-.}:/app'
-      - uploads_data:/app/public/uploads
-    environment:
-      DB_HOST: db
-      DB_PORT: '3306'
-      DB_DATABASE: digikilometer
-      DB_USERNAME: digi
-      DB_PASSWORD: digi_dev_password
-      APP_DEBUG: '1'
-      PHP_CLI_SERVER_WORKERS: '4'
-    env_file:
-      - ./.env.base44-defaults
-      - /run/base44/app.env
     ports:
-      - '3000:8000'
-    command: ['sh', '-ec', 'exec php -S 0.0.0.0:8000 -t public public/index.php']
-    depends_on:
-      setup:
-        condition: service_completed_successfully
+      - '3000:80'
+    volumes:
+      - '${BASE44_PROJECT_ROOT:-.}:/usr/share/nginx/html:ro'
+    # The sandbox project directory is root-only (0700), so nginx must not drop to
+    # the `nginx` user. This minimal config also disables caching so source edits
+    # are visible immediately in the preview.
+    command:
+      - sh
+      - -ec
+      - |
+        cat > /etc/nginx/nginx.conf <<'EOF'
+        user root;
+        worker_processes auto;
+        pid /var/run/nginx.pid;
+        events { worker_connections 1024; }
+        http {
+          include /etc/nginx/mime.types;
+          default_type application/octet-stream;
+          sendfile on;
+          keepalive_timeout 65;
+          server {
+            listen 80;
+            server_name _;
+            root /usr/share/nginx/html;
+            index index.html;
+            add_header Cache-Control "no-cache" always;
+            location / { }
+          }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
     healthcheck:
-      test: ['CMD', 'php', '-r', 'exit(@file_get_contents("http://127.0.0.1:8000/health") === "ok" ? 0 : 1);']
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1']
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 20s
-
-volumes:
-  db_data:
-  uploads_data:
+      start_period: 10s

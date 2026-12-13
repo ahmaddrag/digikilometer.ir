@@ -1,12 +1,6 @@
 {
   "previewPort": 3000,
-  "healthPath": "/health",
+  "healthPath": "/",
   "startCommand": "docker compose -f docker-compose.base44.yml up -d",
-  "secrets": [
-    {
-      "name": "ZARINPAL_MERCHANT_ID",
-      "description": "مرچنت‌کد زرین‌پال برای فعال‌سازی پرداخت واقعی. اختیاری است؛ در حالت آزمایشی پرداخت بدون آن کار می‌کند.",
-      "requiredAtBoot": false
-    }
-  ]
+  "secrets": []
 }

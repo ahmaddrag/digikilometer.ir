@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فروشگاه کلاستر و صفحه کیلومتر | دیجی کیلومتر</title>
+  <meta name="description" content="همه محصولات دیجی کیلومتر: کلاستر دیجیتال، صفحه کیلومتر آنالوگ، نمایشگر هوشمند، کلاستر اسپرت، لوازم جانبی و کیت نصب. فیلتر بر اساس خودرو، قیمت و موجودی.">
+  <meta name="theme-color" content="#11151D">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="shop">
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="site-header"></div>
+  <div id="site-drawer"></div>
+
+  <main id="main" class="container">
+    <nav class="breadcrumb" id="breadcrumb" aria-label="مسیر صفحه"></nav>
+
+    <div class="page-head">
+      <h1 class="page-title" id="shop-title">همه محصولات</h1>
+      <p class="page-lead" id="shop-lead">کلاستر و صفحه کیلومتر مناسب خودروی خود را با فیلترهای دقیق پیدا کنید.</p>
+    </div>
+
+    <button class="filters-toggle" type="button" data-filters-toggle aria-expanded="false" aria-controls="shop-filters">
+      <span>فیلتر و مرتب‌سازی <span id="active-filter-count" class="text-muted"></span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+    </button>
+
+    <div class="shop-layout">
+      <aside class="filters" id="shop-filters" aria-label="فیلتر محصولات">
+        <div class="filters-head">
+          <h2>فیلترها</h2>
+          <button class="filters-reset" type="button" data-clear-all>حذف همه</button>
+        </div>
+
+        <div class="filters-panel">
+          <div class="filter-group">
+            <h3>دسته‌بندی</h3>
+            <div class="filter-options" id="filter-categories"></div>
+          </div>
+
+          <div class="filter-group">
+            <label class="label" for="filter-type">نوع کلاستر</label>
+            <select class="select" id="filter-type"></select>
+          </div>
+
+          <div class="filter-group">
+            <h3>برند خودرو</h3>
+            <div class="filter-options" id="filter-brands"></div>
+          </div>
+
+          <div class="filter-group">
+            <label class="label" for="filter-model">مدل خودرو</label>
+            <select class="select" id="filter-model"></select>
+          </div>
+
+          <div class="filter-group">
+            <h3>بازه قیمت (تومان)</h3>
+            <div class="price-inputs">
+              <div class="field">
+                <label for="filter-min">از</label>
+                <input class="input" id="filter-min" type="number" min="0" step="100000" inputmode="numeric" placeholder="۵٬۰۰۰٬۰۰۰">
+              </div>
+              <div class="field">
+                <label for="filter-max">تا</label>
+                <input class="input" id="filter-max" type="number" min="0" step="100000" inputmode="numeric" placeholder="۳۰٬۰۰۰٬۰۰۰">
+              </div>
+            </div>
+            <p class="price-hint">مبلغ را به تومان وارد کنید.</p>
+          </div>
+
+          <div class="filter-group">
+            <label class="check"><input type="checkbox" id="filter-stock"> فقط کالاهای موجود</label>
+            <label class="check"><input type="checkbox" id="filter-sale"> فقط تخفیف‌دار</label>
+          </div>
+        </div>
+      </aside>
+
+      <section class="shop-results" aria-label="فهرست محصولات">
+        <div class="sort-bar">
+          <span class="result-count" id="shop-result-count">در حال بارگذاری…</span>
+          <label class="sort-select" for="shop-sort">
+            مرتب‌سازی:
+            <select class="select" id="shop-sort">
+              <option value="newest">جدیدترین</option>
+              <option value="best-selling">پرفروش‌ترین</option>
+              <option value="cheapest">ارزان‌ترین</option>
+              <option value="expensive">گران‌ترین</option>
+              <option value="popular">محبوب‌ترین</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="chip-row" id="active-filters" hidden></div>
+
+        <div class="product-grid" id="shop-grid"></div>
+
+        <div class="load-more-wrap" id="load-more-wrap" hidden>
+          <button class="btn btn--ghost" type="button" id="load-more">نمایش محصولات بیشتر</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <noscript>
+    <p class="container" style="padding:16px">برای فیلتر و مشاهده محصولات، جاوااسکریپت مرورگر را فعال کنید.</p>
+  </noscript>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/wishlist.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/search.js"></script>
+  <script src="assets/js/shop.js"></script>
+</body>
+</html>

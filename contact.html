@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تماس با ما | دیجی کیلومتر</title>
+  <meta name="description" content="راه‌های ارتباط با دیجی کیلومتر: تلفن، ایمیل، آدرس فروشگاه و ساعات پاسخگویی برای مشاوره خرید و پشتیبانی نصب کلاستر.">
+  <meta name="theme-color" content="#11151D">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="contact">
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="site-header"></div>
+  <div id="site-drawer"></div>
+
+  <main id="main" class="container">
+    <nav class="breadcrumb" id="breadcrumb" aria-label="مسیر صفحه"></nav>
+
+    <div class="page-head">
+      <h1 class="page-title">تماس با ما</h1>
+      <p class="page-lead">برای مشاوره خرید، بررسی سازگاری کلاستر با خودرو یا پشتیبانی نصب با ما در ارتباط باشید.</p>
+    </div>
+
+    <div class="contact-layout">
+      <form class="contact-form" id="contact-form" novalidate>
+        <h2 style="font-size:16px;margin:0">ارسال پیام</h2>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="contact-name">نام و نام خانوادگی</label>
+            <input class="input" id="contact-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="contact-phone">شماره تماس</label>
+            <input class="input" id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="contact-email">ایمیل (اختیاری)</label>
+          <input class="input" id="contact-email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+        </div>
+
+        <div class="field">
+          <label for="contact-subject">موضوع</label>
+          <select class="select" id="contact-subject" name="subject">
+            <option value="buy">مشاوره خرید کلاستر</option>
+            <option value="compatibility">بررسی سازگاری با خودرو</option>
+            <option value="order">پیگیری سفارش</option>
+            <option value="install">پشتیبانی نصب</option>
+            <option value="other">سایر موارد</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="contact-message">متن پیام</label>
+          <textarea class="textarea" id="contact-message" name="message" required></textarea>
+        </div>
+
+        <p class="form-note">این فرم در نسخه نمایشی به سرور متصل نیست؛ برای پاسخ سریع از شماره تلفن یا ایمیل فروشگاه استفاده کنید.</p>
+        <p class="form-status" id="contact-status" role="status" hidden></p>
+
+        <button class="btn btn--primary btn--lg" type="submit">ارسال پیام</button>
+      </form>
+
+      <div class="info-stack">
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          </span>
+          <div>
+            <h3>نشانی فروشگاه</h3>
+            <p>تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۱۲۴، طبقه سوم</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5L16 12l4 1.5v3A2.5 2.5 0 0 1 17.5 19 15.5 15.5 0 0 1 5 6.5 2.5 2.5 0 0 1 6.5 3Z"/></svg>
+          </span>
+          <div>
+            <h3>تلفن تماس</h3>
+            <p><a href="tel:+982191004500">۰۲۱-۹۱۰۰۴۵۰۰</a><br><a href="tel:+989123456789">۰۹۱۲۳۴۵۶۷۸۹</a></p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+          </span>
+          <div>
+            <h3>ایمیل</h3>
+            <p><a href="mailto:info@digikilometer.ir">info@digikilometer.ir</a></p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          </span>
+          <div>
+            <h3>ساعات پاسخگویی</h3>
+            <p>شنبه تا پنجشنبه، ۹ تا ۱۸<br>جمعه‌ها تعطیل</p>
+          </div>
+        </div>
+
+        <div class="map-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <span>نقشه نمایشی — در نسخه نهایی با نقشه واقعی فروشگاه جایگزین می‌شود.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/wishlist.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/search.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/contact.js"></script>
+</body>
+</html>

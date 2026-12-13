@@ -1,114 +1,226 @@
-# دیجی کیلومتر — فروشگاه تخصصی کلاستر و صفحه کیلومتر
+# دیجی کیلومتر — فروشگاه نمایشی کلاستر و صفحه کیلومتر
 
-پیاده‌سازی کامل فروشگاه اینترنتی **دیجی کیلومتر** با **PHP 8.2 + PDO + MySQL 8** و قالب‌های سمت سرور (بدون React/TypeScript/SPA). رابط کاربری کاملاً فارسی و RTL است.
+سایت **استاتیک** و کاملاً فارسی/RTL برای معرفی و نمایش محصولات «دیجی کیلومتر».
+کل سایت با **HTML5، CSS دست‌نویس و JavaScript خالص (بدون فریم‌ورک)** ساخته شده است:
+بدون بک‌اند، بدون دیتابیس، بدون بیلد و بدون نصب هیچ پکیجی.
 
-## پشته فنی
+> این پروژه یک **نسخه نمایشی (Showcase)** است: سبد خرید و علاقه‌مندی‌ها فقط در مرورگر
+> ذخیره می‌شوند، پرداخت و ثبت سفارش واقعی وجود ندارد و پنل مدیریت هم در محدوده این
+> نسخه نیست.
 
-| بخش | فناوری |
-| --- | --- |
-| زبان | PHP 8.2 (بدون فریم‌ورک، معماری MVC سبک) |
-| دیتابیس | MySQL 8 / MariaDB 10.6+ با PDO و prepared statements |
-| قالب | فایل‌های PHP سمت سرور با layout/partial/component (معادل Blade) |
-| CSS | CSS دست‌نویس با متغیرهای طراحی (`public/assets/css/app.css`) |
-| JS | Vanilla JS (`public/assets/js/app.js`) — اسلایدر، autocomplete، AJAX سبد، فیلتر، تب‌ها |
-| احراز هویت | Session + `password_hash()` / `password_verify()` با نقش `admin` / `customer` |
-| پرداخت | `PaymentService` مستقل از درگاه + درایور زرین‌پال (استاب) در حالت آزمایشی |
+---
 
-> **یادداشت انحراف از مشخصات:** پروژه عمداً روی «PHP خالص + PDO» پیاده شده است (گزینه مجاز در مشخصات) تا بدون نیاز به Composer/فریم‌ورک روی هر هاست PHP اجرا شود. Blade با موتور قالب‌های PHP (layout/partial/component) و Tailwind با CSS دست‌نویس دارای design tokens جایگزین شده است. هیچ وابستگی npm یا Composer برای اجرا لازم نیست.
+## ۱) چطور سایت را باز کنم؟
 
-## ساختار پروژه
+### روش ساده (بدون هیچ ابزاری)
 
-```
-public/                 ورودی وب (index.php، assets، uploads، تصاویر نمونه)
-app/
-  bootstrap.php         بارگذاری env، autoloader، session، config
-  Database.php          لایه PDO
-  Router.php            مسیرها + میدل‌ور auth/admin/guest + CSRF
-  helpers.php           toman()، fa_number()، jdate()، view()، csrf، flash…
-  Models/               Product, Category, Order, Vehicle, Setting (روابط و کوئری‌ها)
-  Services/             CartService, PaymentService, CompatibilityService, Payment/ZarinpalDriver
-  Support/              Validator, Uploader
-  Controllers/          Home, Shop, Product, Compatibility, Search, Cart, Checkout, Auth, Account, Address, Wishlist, Page, Newsletter
-  Controllers/Admin/    Dashboard, Product, Category, Order, Customer, Slide, Banner, Review, Subscriber, Setting
-config/                 digikilometer.php (تنظیمات فروشگاه) و pages.php (صفحات ثابت)
-routes/                 web.php و admin.php
-views/                  layouts, partials, components, home, shop, product, compatibility, cart, checkout, auth, account, admin, errors
-database/               migrations/*.sql، migrate.php، seed.php، install.php
-```
+روی فایل `index.html` دوبار کلیک کنید یا آن را در مرورگر باز کنید.
+همه صفحات با آدرس نسبی به هم لینک شده‌اند و از حالت `file://` هم درست کار می‌کنند.
 
-## اجرا در محیط توسعه (Docker)
+### روش پیشنهادی برای توسعه (وب‌سرور محلی)
+
+در ریشه پروژه یکی از دستورهای زیر را اجرا کنید و آدرس `http://localhost:8000` را باز کنید:
 
 ```sh
-docker compose -f docker-compose.base44.yml up -d --build
+python3 -m http.server 8000
+# یا
+npx serve .
 ```
 
-- `db` — MySQL 8 با کاراکترست `utf8mb4` (داده در volume `db_data`).
-- `setup` — یک‌بار مایگریشن‌ها و داده‌های نمونه را اجرا می‌کند (`php database/install.php`).
-- `web` — PHP built-in server روی پورت **۳۰۰۰** (فایل‌های `public/`).
-- آپلودها در volume `uploads_data` روی `public/uploads` نگه‌داری می‌شوند.
-
-اجرای مجدد مایگریشن/داده نمونه:
+### اجرا در محیط داکر (برای پیش‌نمایش Base44)
 
 ```sh
-docker compose -f docker-compose.base44.yml exec -T web php database/migrate.php
-docker compose -f docker-compose.base44.yml exec -T web php database/seed.php   # فقط اگر محصولات خالی باشد
+docker compose -f docker-compose.base44.yml up -d
 ```
 
-## اجرا روی هاست PHP معمولی
+سرویس `web` یک `nginx:alpine` است که همین پوشه را به‌صورت read-only روی پورت **۳۰۰۰**
+سرو می‌کند. هیچ مرحله build یا migration ندارد.
 
-1. فایل‌ها را در ریشه وب‌سرور قرار دهید و `DocumentRoot` را روی `public/` تنظیم کنید (یا `.htaccess` موجود استفاده می‌شود).
-2. `.env.example` را به `.env` کپی و مقادیر دیتابیس را وارد کنید.
-3. `php database/install.php` را اجرا کنید (مایگریشن + داده نمونه).
-4. دسترسی نوشتن به `public/uploads` بدهید.
+---
 
-## حساب‌های نمونه
+## ۲) ساختار فایل‌ها
 
-| نقش | ایمیل | رمز |
+```
+/
+├── index.html            صفحه اصلی (اسلایدر، دسته‌بندی‌ها، پرفروش‌ها، بنر، مزیت‌ها)
+├── shop.html             فروشگاه با فیلتر، مرتب‌سازی و «نمایش بیشتر»
+├── product.html          جزئیات محصول با ?id= یا ?slug=
+├── category.html         محصولات یک دسته با ?slug=
+├── compatibility.html    جستجوی سازگاری خودرو (برند → مدل → سال → تیپ)
+├── cart.html             سبد خرید نمایشی (localStorage)
+├── wishlist.html         علاقه‌مندی‌ها (localStorage)
+├── contact.html          تماس با ما
+├── about.html            درباره ما
+├── README.md             همین راهنما
+└── assets/
+    ├── css/
+    │   ├── tokens.css       رنگ‌ها، شعاع‌ها، سایه‌ها و فونت (متغیرهای CSS)
+    │   ├── base.css         ریست، تایپوگرافی، دکمه‌ها، فرم‌ها، نشان‌ها
+    │   ├── layout.css       هدر، منوی موبایل، بخش‌ها، فوتر
+    │   ├── components.css   کارت محصول، دسته‌بندی، اسلایدر، گالری، چیپ، توست
+    │   └── pages.css        چیدمان صفحه‌ها (فروشگاه، محصول، سازگاری، سبد…)
+    ├── js/
+    │   ├── data.js          همه داده‌ها: محصولات، دسته‌ها، خودروها، نظرات
+    │   ├── utils.js         toman()، faDigits()، پارامتر URL، debounce و…
+    │   ├── components.js    هدر، فوتر، منوی موبایل، کارت محصول، امتیاز، توست
+    │   ├── slider.js        اسلایدر صفحه اصلی
+    │   ├── search.js        جستجوی زنده هدر
+    │   ├── shop.js          فیلتر/مرتب‌سازی/نمایش بیشتر فروشگاه
+    │   ├── product.js       صفحه محصول
+    │   ├── category.js      صفحه دسته‌بندی
+    │   ├── compatibility.js انتخاب‌های زنجیره‌ای خودرو
+    │   ├── cart.js          سبد خرید localStorage + رندر صفحه سبد
+    │   ├── wishlist.js      علاقه‌مندی‌ها + رندر صفحه علاقه‌مندی
+    │   ├── home.js          رندر بخش‌های صفحه اصلی
+    │   ├── pages.js         مسیر راهنمای صفحات ثابت
+    │   └── contact.js       اعتبارسنجی فرم تماس (بدون ارسال به سرور)
+    ├── fonts/
+    │   └── Vazirmatn.woff2  فونت وزیرمتن (self-hosted)
+    └── images/
+        ├── favicon.svg
+        └── demo/            همه تصاویر نمایشی
+```
+
+---
+
+## ۳) چطور محصول یا داده‌ها را عوض کنم؟
+
+همه داده‌ها در فایل **`assets/js/data.js`** هستند؛ هیچ محصولی در HTML هاردکد نشده است.
+برای افزودن محصول، یک شیء جدید به آرایه `PRODUCTS` اضافه کنید:
+
+```js
+{
+  id: 13,                                  // عدد یکتا
+  slug: 'dena-plus-2024-cluster',          // شناسه در آدرس ?id=
+  name: 'کلاستر دیجیتال دنا پلاس مدل ۱۴۰۴',
+  category: 'digital-cluster',             // یکی از slug های CATEGORIES
+  type: 'دیجیتال',                         // برای فیلتر «نوع کلاستر»
+  price: 24500000,                         // تومان (عدد لاتین)
+  oldPrice: 26000000,                      // برای نمایش تخفیف؛ در غیر این صورت null
+  stock: 5,                                // صفر = ناموجود
+  rating: 4.7,
+  reviewCount: 12,
+  sold: 80,                                // مبنای مرتب‌سازی «پرفروش‌ترین»
+  added: 13,                               // مبنای مرتب‌سازی «جدیدترین» (بزرگ‌تر = جدیدتر)
+  isNew: true,                             // نشان «جدید»
+  image: 'assets/images/demo/product-1.jpg',
+  gallery: [
+    'assets/images/demo/product-1.jpg',
+    'assets/images/demo/detail-1.svg',
+    'assets/images/demo/detail-2.svg',
+    'assets/images/demo/detail-3.svg'
+  ],
+  short: 'توضیح کوتاه یک‌خطی برای کارت و بالای صفحه محصول.',
+  features: ['نمایشگر ۱۲ اینچ', 'نصب Plug & Play', 'گارانتی ۱۸ ماهه'],
+  specs: [
+    ['نوع نمایشگر', 'TFT تمام‌رنگی'],
+    ['اندازه نمایشگر', '۱۲ اینچ']
+  ],
+  description: [
+    'پاراگراف اول توضیحات محصول…',
+    'پاراگراف دوم…'
+  ]
+}
+```
+
+سپس برای اینکه محصول در **جستجوی سازگاری** و فیلتر برند/مدل پیدا شود، یک رکورد به
+`COMPATIBILITY` اضافه کنید:
+
+```js
+{
+  product: 'dena-plus-2024-cluster',
+  brand: 'ایران‌خودرو',
+  model: 'دنا پلاس',
+  years: [1402, 1403, 1404],
+  trims: ['پلاس', 'پلاس توربو']
+}
+```
+
+- **دسته‌بندی جدید:** یک شیء به `CATEGORIES` اضافه کنید (`slug` یکتا، `name`،
+  `tagline`، `description`، `image`). تعداد محصولات هر دسته خودکار محاسبه می‌شود.
+- **خودروی جدید:** به `VEHICLES` اضافه کنید؛ ساختار: برند ← مدل‌ها ← `years` و `trims`.
+  سال‌ها به **عدد شمسی** نوشته می‌شوند (مثل `1403`) و در صفحه با رقم فارسی نمایش داده می‌شوند.
+- **نظرات:** آرایه `REVIEWS` (فیلد `product` برابر `slug` محصول).
+- **اسلایدهای صفحه اصلی:** آرایه `HERO_SLIDES`.
+- **متن‌های فروشگاه، تلفن و آدرس:** شیء `SITE` در ابتدای `data.js`.
+- **مزیت‌های فروشگاه:** آرایه `BENEFITS`.
+
+پس از ویرایش `data.js` فقط صفحه را در مرورگر دوباره بارگذاری کنید؛ نیازی به build نیست.
+
+---
+
+## ۴) چطور تصاویر را جایگزین کنم؟
+
+همه تصاویر نمایشی در **`assets/images/demo/`** هستند:
+
+| فایل | کاربرد | پیشنهاد اندازه |
 | --- | --- | --- |
-| مدیر | `admin@digikilometer.ir` | `Admin@1234` |
-| مشتری | `demo@digikilometer.ir` | `Demo@1234` |
+| `product-1.jpg` … `product-12.jpg` | تصویر اصلی محصولات | مربعی ۱۰۲۴×۱۰۲۴ |
+| `hero-1.jpg` … `hero-3.jpg` | اسلایدهای صفحه اصلی | ۱۳۷۶×۷۶۸ |
+| `promo-banner.jpg` | بنر تبلیغاتی | ۱۳۷۶×۷۶۸ |
+| `detail-1.svg` … `detail-3.svg` | تصاویر دوم تا چهارم گالری | مربعی SVG |
 
-پنل مدیریت: `/admin` — پیش از استفاده واقعی رمزها را تغییر دهید.
+- ساده‌ترین راه: فایل جدید را با **همان نام** جایگزین کنید.
+- یا فایل را با نام دلخواه در همین پوشه بگذارید و مسیرش را در `data.js` تغییر دهید
+  (مسیر نسبی از ریشه سایت، مثلاً `assets/images/demo/new-cluster.jpg`).
+- نسبت مربعی برای عکس محصول توصیه می‌شود تا کارت‌ها هم‌اندازه بمانند.
+- این تصاویر **نمایشی** هستند و صرفاً برای دمو استفاده می‌شوند.
 
-## پرداخت — فقط حالت آزمایشی
+فونت: `assets/fonts/Vazirmatn.woff2` از طریق `@font-face` در `assets/css/tokens.css`
+بارگذاری می‌شود. برای تغییر فونت، همان فایل/مسیر را عوض کنید.
 
-- درگاه بانکی واقعی متصل نیست. `PaymentService` با درایور `test` سفارش را «پرداخت‌شده (آزمایشی)» علامت می‌زند، موجودی را کسر می‌کند و کد پیگیری `TEST-…` ثبت می‌کند. هیچ مبلغی برداشت نمی‌شود.
-- برای اتصال واقعی، `PAYMENT_DRIVER=zarinpal` و `ZARINPAL_MERCHANT_ID` را تنظیم کنید؛ پیاده‌سازی `ZarinpalDriver` به‌صورت استاب است و تا تکمیل callback واقعی، پرداخت موفق جعلی ثبت **نمی‌کند**.
-- «پرداخت در محل» نیز به‌عنوان روش مستقل موجود است.
+---
 
-## داده‌های نمونه
+## ۵) امکانات و محدودیت‌ها
 
-۶ دسته‌بندی، ۱۴ محصول با مشخصات و تصاویر، ۳ اسلاید، ۲ بنر، ۷ برند و ۲۰ مدل خودرو با ردیف‌های سازگاری، ۱۵ نظر (شامل یک نظر در انتظار تأیید)، پرسش‌وپاسخ، ۴ سفارش نمونه و تنظیمات فروشگاه. تصاویر نمونه در `public/images/` قرار دارند و در پنل مدیریت با برچسب «داده‌های نمونه» مشخص شده‌اند.
+**دارد:**
 
-## نکات امنیتی
+- طراحی RTL کامل، فونت وزیرمتن، ارقام فارسی و قیمت تومانی (`۱٬۲۵۰٬۰۰۰ تومان`).
+- اسلایدر خودکار با فلش، نقطه و سوایپ لمسی.
+- جستجوی زنده هدر روی محصول، دسته‌بندی و مدل خودرو.
+- فروشگاه با فیلتر دسته/نوع/برند/مدل/قیمت/موجودی/تخفیف، مرتب‌سازی و «نمایش بیشتر»،
+  چیپ فیلترهای فعال و «حذف همه».
+- صفحه محصول با گالری، مشخصات فنی، جدول سازگاری، توضیحات، نظرات نمایشی و محصولات مرتبط.
+- جستجوی سازگاری چهار مرحله‌ای و حالت «نتیجه‌ای پیدا نشد» با لینک تماس.
+- سبد خرید و علاقه‌مندی‌ها با `localStorage` و شمارنده در هدر.
+- منوی همبرگری موبایل، دسترس‌پذیری (`aria-*`، لینک پرش به محتوا، فوکوس مشخص) و
+  حالت خالی برای همه فهرست‌ها.
 
-- تمام فرم‌ها `@csrf` معادل (`csrf_field()`) دارند و روتر هر درخواست غیر GET را بررسی می‌کند.
-- قیمت، جمع کل و وضعیت پرداخت هرگز از کلاینت پذیرفته نمی‌شود؛ در تراکنش سمت سرور با `SELECT … FOR UPDATE` محاسبه و موجودی کسر می‌شود.
-- اعتبارسنجی سمت سرور با `App\Support\Validator` و پیام‌های فارسی.
-- آپلود تصویر با بررسی MIME واقعی، محدودیت ۵ مگابایت و نام‌گذاری تصادفی.
-- کوئری‌ها همگی prepared statement هستند.
+**ندارد (طبق محدوده پروژه):**
 
-## بررسی نهایی (۲۰ مورد)
+- بک‌اند، API، دیتابیس و پنل مدیریت.
+- ثبت‌نام/ورود و حساب کاربری.
+- پرداخت واقعی، ثبت سفارش و فرآیند checkout؛ دکمه «ادامه فرآیند خرید» عمداً غیرفعال است.
+- ارسال واقعی فرم تماس و خبرنامه (فقط پیام نمایشی نشان داده می‌شود).
 
-| # | مورد | محل پیاده‌سازی |
-| --- | --- | --- |
-| ۱ | RTL و فونت Vazirmatn محلی | `views/layouts/app.php`، `public/assets/css/app.css` (`@font-face`) |
-| ۲ | توکن‌های طراحی (رنگ/سایه/شعاع) | `:root` در `public/assets/css/app.css` |
-| ۳ | هدر، ناوبری، جستجو و autocomplete | `views/partials/header.php`، `SearchController@suggest`، `public/assets/js/app.js` |
-| ۴ | صفحه اصلی (اسلایدر، دسته‌ها، پرفروش‌ها، بنرها) | `HomeController`، `views/home.php`، `hero_slides`/`banners` |
-| ۵ | فروشگاه، فیلتر، مرتب‌سازی، صفحه‌بندی (+AJAX) | `ShopController`، `views/shop/*`، `Product::paginate()` |
-| ۶ | صفحه محصول با گالری، تب‌ها، نظرات، Q&A | `ProductController@show`، `views/product/show.php` |
-| ۷ | جستجوی سازگاری خودرو (آبشاری) | `CompatibilityController`، `views/compatibility/*`، `Vehicle` |
-| ۸ | سبد خرید (مهمان + کاربر، ادغام در ورود) | `CartService`، `views/cart/index.php`، `/cart/count` |
-| ۹ | تسویه حساب با اعتبارسنجی و تراکنش | `CheckoutController`، `views/checkout/*` |
-| ۱۰ | حساب کاربری، سفارش‌ها، نشانی‌ها، علاقه‌مندی | `AccountController`، `AccountOrderController`، `AddressController`، `WishlistController` |
-| ۱۱ | پنل مدیریت کامل + نمودار فروش | `app/Controllers/Admin/*`، `views/admin/*`، `/admin/stats/sales` |
-| ۱۲ | ۱۸+ موجودیت با مایگریشن، FK و ایندکس | `database/migrations/001…007` |
-| ۱۳ | واکنش‌گرایی (۶ ستون دسته، ۴ محصول، ۲ موبایل) | `@media` در `app.css` |
-| ۱۴ | انیمیشن‌ها و میکروتعامل‌ها | `@keyframes`، کلاس‌های `.reveal`/`.toast`، JS سبد و علاقه‌مندی |
-| ۱۵ | سئو: title، meta، canonical، OG، JSON-LD، breadcrumb، lazy | `views/layouts/app.php`، `views/product/show.php`، `components/breadcrumbs.php` |
-| ۱۶ | امنیت: CSRF، اعتبارسنجی، مجوزدهی، هش رمز | `Router.php`، `Validator`، `Controller::authorized`، `AddressController@owned` |
-| ۱۷ | داده نمونه مطابق مشخصات | `database/seed.php` |
-| ۱۸ | کیفیت کد: سرویس/کامپوننت/تنظیمات متمرکز | `app/Services/*`، `views/components/*`، `config/digikilometer.php` |
-| ۱۹ | تاریخ شمسی، اعداد فارسی، `toman()` | `app/helpers.php` (`jdate`, `fa_number`, `toman`) |
-| ۲۰ | بررسی دستی دسکتاپ/تبلت/موبایل | بخش «تست» در `AGENTS.md` |
+---
+
+## ۶) مرورگرهای پشتیبانی‌شده
+
+- Chrome، Edge، Firefox و Safari در نسخه‌های مدرن (پشتیبانی از CSS Grid،
+  Custom Properties، `aspect-ratio` و ES2020).
+- در حالت `file://` هم کار می‌کند؛ چون اسکریپت‌ها classic هستند و از `fetch` استفاده نمی‌شود.
+- `localStorage` بین تب‌ها و بازدیدهای همان مرورگر باقی می‌ماند. در حالت ناشناس
+  (Incognito) ممکن است با بستن پنجره پاک شود.
+- عرض صفحه از ۳۲۰ تا ۱۹۲۰ پیکسل تست شده است؛ در هیچ عرضی اسکرول افقی وجود ندارد.
+
+---
+
+## ۷) استقرار
+
+چون سایت کاملاً استاتیک است، کافی است **کل پوشه پروژه** را روی هر هاست استاتیک
+(GitHub Pages، Netlify، Cloudflare Pages، آپاچی/nginx، هاست cPanel) قرار دهید.
+هیچ متغیر محیطی، دیتابیس یا مرحله build لازم نیست.
+
+- برای nginx کافی است ریشه سایت (پوشه‌ای که `index.html` در آن است) را document root کنید.
+- فایل `docker-compose.base44.yml` فقط برای پیش‌نمایش توسعه است و برای استقرار لازم نیست.
+
+---
+
+## ۸) نکته‌های ویرایش
+
+- قیمت‌ها را همیشه **عدد لاتین** در `data.js` بنویسید (`18900000`)؛ نمایش فارسی خودکار است.
+- برای رقم فارسی در متن‌های ثابت از `faDigits()` در JS یا مستقیم از `۰۱۲۳۴۵۶۷۸۹` استفاده کنید.
+- `added` مبنای «جدیدترین» است؛ برای محصول تازه عدد بزرگ‌تری بدهید.
+- اگر محصولی را حذف کردید، رکوردهای `COMPATIBILITY` و `REVIEWS` مربوط به آن را هم حذف کنید.
+- هر تغییر ظاهری را در `assets/css/tokens.css` (رنگ/شعاع/سایه) یا فایل‌های CSS مربوطه انجام دهید.
