@@ -1,0 +1,44 @@
+name: app
+
+services:
+  web:
+    image: nginx:alpine
+    restart: on-failure
+    ports:
+      - '3000:80'
+    volumes:
+      - '${BASE44_PROJECT_ROOT:-.}:/usr/share/nginx/html:ro'
+    # The sandbox project directory is root-only (0700), so nginx must not drop to
+    # the `nginx` user. This minimal config also disables caching so source edits
+    # are visible immediately in the preview.
+    command:
+      - sh
+      - -ec
+      - |
+        cat > /etc/nginx/nginx.conf <<'EOF'
+        user root;
+        worker_processes auto;
+        pid /var/run/nginx.pid;
+        events { worker_connections 1024; }
+        http {
+          include /etc/nginx/mime.types;
+          default_type application/octet-stream;
+          sendfile on;
+          keepalive_timeout 65;
+          server {
+            listen 80;
+            server_name _;
+            root /usr/share/nginx/html;
+            index index.html;
+            add_header Cache-Control "no-cache" always;
+            location / { }
+          }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s

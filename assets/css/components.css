@@ -1,0 +1,1202 @@
+/* ==========================================================================
+   کامپوننت‌ها: کارت محصول، دسته‌بندی، امتیاز، اسلایدر، بنر، چیپ، گالری…
+   ========================================================================== */
+
+/* --------------------------------------------------------- کارت محصول */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow var(--speed) var(--ease), transform var(--speed) var(--ease),
+        border-color var(--speed) var(--ease);
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lift);
+}
+
+.product-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.product-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease);
+}
+
+.product-card:hover .product-media img {
+    transform: scale(1.045);
+}
+
+.product-badges {
+    position: absolute;
+    top: 10px;
+    inset-inline-start: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    pointer-events: none;
+}
+
+.wish-btn {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--muted);
+    box-shadow: var(--shadow-xs);
+    transition: color var(--speed) var(--ease), background var(--speed) var(--ease),
+        border-color var(--speed) var(--ease);
+}
+
+.wish-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.wish-btn:hover {
+    color: var(--brand);
+    border-color: var(--brand-soft);
+    background: #fff;
+}
+
+.wish-btn.is-active {
+    color: #fff;
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.wish-btn.is-active svg {
+    fill: currentColor;
+}
+
+.product-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 13px 13px;
+}
+
+.product-cat {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.product-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.9em;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--ink);
+}
+
+.product-title:hover {
+    color: var(--brand);
+}
+
+.rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.rating .stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    color: #f0a500;
+}
+
+.rating .stars svg {
+    width: 13px;
+    height: 13px;
+}
+
+.rating .stars .star-empty {
+    color: var(--line-strong);
+}
+
+.product-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.price-now {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.price-now .unit {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.price-old {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(229, 27, 43, 0.6);
+}
+
+.product-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.btn-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--brand);
+    border-radius: 10px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: background var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.btn-add svg {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-add:hover {
+    background: var(--brand-dark);
+    border-color: var(--brand-dark);
+}
+
+.btn-add[disabled] {
+    background: var(--surface-2);
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.btn-view {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--muted);
+    transition: color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.btn-view svg {
+    width: 17px;
+    height: 17px;
+}
+
+.btn-view:hover {
+    color: var(--brand);
+    border-color: var(--brand);
+}
+
+/* ------------------------------------------------------- کارت دسته‌بندی */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease),
+        border-color var(--speed) var(--ease);
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lift);
+}
+
+.category-media {
+    aspect-ratio: 1 / 0.86;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.category-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease);
+}
+
+.category-card:hover .category-media img {
+    transform: scale(1.05);
+}
+
+.category-body {
+    display: grid;
+    gap: 1px;
+    padding: 10px 12px 12px;
+    text-align: center;
+}
+
+.category-name {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.category-count {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* ------------------------------------------------------------- اسلایدر */
+.hero-slider {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--night);
+    box-shadow: var(--shadow-card);
+}
+
+.slider-track {
+    display: flex;
+    direction: ltr;
+    transition: transform 0.55s var(--ease);
+}
+
+.slide {
+    position: relative;
+    flex: 0 0 100%;
+    min-width: 100%;
+    min-height: 400px;
+    direction: rtl;
+    background: var(--night);
+}
+
+.slide-media {
+    position: absolute;
+    inset: 0;
+}
+
+.slide-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slide-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(270deg, rgba(11, 14, 20, 0.94) 0%, rgba(11, 14, 20, 0.82) 34%, rgba(11, 14, 20, 0.28) 66%, rgba(11, 14, 20, 0.15) 100%);
+}
+
+.slide-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    max-width: 620px;
+    min-height: 400px;
+    padding: 44px 52px;
+    color: #fff;
+}
+
+.slide-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-pill);
+    background: rgba(229, 27, 43, 0.16);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.slide-kicker svg {
+    width: 15px;
+    height: 15px;
+    color: var(--brand);
+}
+
+.slide-title {
+    font-size: clamp(24px, 3.2vw, 42px);
+    font-weight: 800;
+    line-height: 1.35;
+    color: #fff;
+}
+
+.slide-text {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.slide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.slider-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(17, 21, 29, 0.5);
+    color: #fff;
+    transform: translateY(-50%);
+    backdrop-filter: blur(6px);
+    transition: background var(--speed) var(--ease);
+}
+
+.slider-arrow:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.slider-arrow svg {
+    width: 20px;
+    height: 20px;
+}
+
+.slider-arrow--prev {
+    inset-inline-start: 18px;
+}
+
+.slider-arrow--next {
+    inset-inline-end: 18px;
+}
+
+.slider-dots {
+    position: absolute;
+    bottom: 18px;
+    inset-inline-start: 50%;
+    z-index: 3;
+    display: flex;
+    gap: 8px;
+    transform: translateX(50%);
+}
+
+.slider-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    transition: width var(--speed) var(--ease), background var(--speed) var(--ease);
+}
+
+.slider-dot.is-active {
+    width: 26px;
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+}
+
+/* --------------------------------------------------------------- بنر */
+.promo-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    overflow: hidden;
+    min-height: 220px;
+    padding: 34px 44px;
+    border-radius: var(--radius-lg);
+    background: var(--night);
+    color: #fff;
+    box-shadow: var(--shadow-card);
+}
+
+.promo-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+}
+
+.promo-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(270deg, rgba(17, 21, 29, 0.95), rgba(17, 21, 29, 0.55));
+}
+
+.promo-content {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+}
+
+.promo-kicker {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.promo-title {
+    margin: 0 0 6px;
+    font-size: clamp(21px, 2.4vw, 30px);
+    color: #fff;
+}
+
+.promo-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.promo-action {
+    position: relative;
+    z-index: 1;
+    flex: none;
+}
+
+/* ---------------------------------------------------------- مزیت‌ها */
+.benefits {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.benefit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.benefit-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border-radius: 13px;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.benefit-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.benefit-title {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.benefit-text {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* --------------------------------------------------------------- چیپ */
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--night-700);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.chip button {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.chip button:hover {
+    background: var(--brand);
+    color: #fff;
+}
+
+.chip--clear {
+    border-style: dashed;
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    cursor: pointer;
+}
+
+/* ------------------------------------------------------------- مرتب‌سازی */
+.sort-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.sort-bar .result-count {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.sort-bar .result-count strong {
+    color: var(--ink);
+}
+
+.sort-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.sort-select .select {
+    min-height: 40px;
+    padding-block: 6px;
+    font-size: 13px;
+}
+
+/* ------------------------------------------------------------ بارگذاری */
+.load-more-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: 22px;
+}
+
+.load-more-wrap .btn {
+    min-width: 200px;
+}
+
+/* --------------------------------------------------------------- گالری */
+.gallery {
+    display: grid;
+    gap: 10px;
+}
+
+.gallery-main {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.gallery-thumb {
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    transition: border-color var(--speed) var(--ease);
+}
+
+.gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-thumb.is-active,
+.gallery-thumb:hover {
+    border-color: var(--brand);
+}
+
+/* ---------------------------------------------------------- جدول مشخصات */
+.spec-list {
+    display: grid;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--white);
+}
+
+.spec-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+}
+
+.spec-row:last-child {
+    border-bottom: 0;
+}
+
+.spec-row dt {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.spec-row dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------- تب‌ها */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.tab-btn {
+    flex: 1;
+    min-height: 42px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tab-btn:hover {
+    color: var(--ink);
+}
+
+.tab-btn.is-active {
+    background: var(--night);
+    color: #fff;
+}
+
+.tab-panel[hidden] {
+    display: none;
+}
+
+/* --------------------------------------------------------------- نظرها */
+.review-list {
+    display: grid;
+    gap: 12px;
+}
+
+.review-card {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.review-author {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.review-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--night-700);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.review-name {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.review-date {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.review-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--night-700);
+}
+
+.review-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.review-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 96px;
+}
+
+.review-score strong {
+    font-size: 34px;
+    line-height: 1.2;
+}
+
+.review-score span {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.review-bars {
+    display: grid;
+    gap: 6px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.review-bar {
+    display: grid;
+    grid-template-columns: 34px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.review-bar .bar {
+    height: 7px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+}
+
+.review-bar .bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #f0a500;
+}
+
+/* --------------------------------------------------------------- توست */
+.toast-wrap {
+    position: fixed;
+    bottom: 20px;
+    inset-inline-start: 50%;
+    z-index: var(--z-toast);
+    display: grid;
+    gap: 8px;
+    width: min(92vw, 380px);
+    transform: translateX(50%);
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--night);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-pop);
+    animation: toast-in 0.25s var(--ease);
+}
+
+.toast svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: #4ade80;
+}
+
+.toast--warn svg {
+    color: #fbbf24;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ------------------------------------------------------------ واکنش‌گرا */
+@media (max-width: 1180px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .benefits {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .slide {
+        min-height: 360px;
+    }
+
+    .slide-content {
+        min-height: 360px;
+        padding: 34px 30px;
+        max-width: 100%;
+    }
+
+    .slide-media::after {
+        background: linear-gradient(270deg, rgba(11, 14, 20, 0.94) 0%, rgba(11, 14, 20, 0.8) 55%, rgba(11, 14, 20, 0.45) 100%);
+    }
+
+    .promo-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 26px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product-body {
+        gap: 4px;
+        padding: 9px 9px 10px;
+    }
+
+    .product-title {
+        font-size: 12px;
+        min-height: 2.8em;
+    }
+
+    .product-cat {
+        font-size: 10px;
+    }
+
+    .price-now {
+        font-size: 13px;
+    }
+
+    .price-now .unit {
+        font-size: 10px;
+    }
+
+    .rating {
+        font-size: 10.5px;
+        gap: 4px;
+    }
+
+    .rating .stars svg {
+        width: 11px;
+        height: 11px;
+    }
+
+    .btn-add {
+        min-height: 38px;
+        font-size: 11.5px;
+        gap: 4px;
+    }
+
+    .btn-add svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .btn-view {
+        width: 38px;
+        height: 38px;
+    }
+
+    .wish-btn {
+        width: 34px;
+        height: 34px;
+        top: 6px;
+        inset-inline-end: 6px;
+    }
+
+    .wish-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .product-badges {
+        top: 6px;
+        inset-inline-start: 6px;
+    }
+
+    .badge {
+        padding: 3px 7px;
+        font-size: 10px;
+    }
+
+    /* نوار افقی دسته‌بندی در موبایل */
+    .category-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 42%;
+        grid-template-columns: none;
+        gap: 10px;
+        padding-bottom: 6px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .category-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-card {
+        scroll-snap-align: start;
+    }
+
+    .category-name {
+        font-size: 12.5px;
+    }
+
+    .slide {
+        min-height: 340px;
+    }
+
+    .slide-content {
+        min-height: 340px;
+        padding: 26px 20px 46px;
+        gap: 9px;
+    }
+
+    .slide-title {
+        font-size: 23px;
+    }
+
+    .slide-text {
+        font-size: 12.5px;
+    }
+
+    .slide-kicker {
+        font-size: 11px;
+    }
+
+    .slider-arrow {
+        width: 38px;
+        height: 38px;
+        top: auto;
+        bottom: 12px;
+        transform: none;
+    }
+
+    .slider-arrow--prev {
+        inset-inline-start: 12px;
+    }
+
+    .slider-arrow--next {
+        inset-inline-end: 12px;
+    }
+
+    .slider-dots {
+        bottom: 24px;
+    }
+
+    .hero-slider {
+        border-radius: var(--radius);
+    }
+
+    .benefits {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .benefit {
+        padding: 12px 14px;
+    }
+
+    .benefit-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .spec-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        padding: 10px 13px;
+    }
+
+    .spec-row dt {
+        font-size: 11.5px;
+    }
+
+    .promo-banner {
+        min-height: 0;
+        padding: 22px;
+        border-radius: var(--radius);
+    }
+
+    .tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+
+    .tab-btn {
+        flex: none;
+        font-size: 12.5px;
+        padding-inline: 13px;
+    }
+
+    .gallery-thumbs {
+        gap: 6px;
+    }
+
+    .review-summary {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .sort-bar {
+        padding: 10px 12px;
+    }
+}
