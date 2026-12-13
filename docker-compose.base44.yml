@@ -2,101 +2,79 @@ name: app
 
 services:
   db:
-    image: postgres:16
+    image: mysql:8.0
     restart: on-failure
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
     environment:
-      POSTGRES_USER: digi
-      POSTGRES_PASSWORD: digi_dev_password
-      POSTGRES_DB: digikilometer
+      MYSQL_ROOT_PASSWORD: digi_root_dev
+      MYSQL_DATABASE: digikilometer
+      MYSQL_USER: digi
+      MYSQL_PASSWORD: digi_dev_password
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/mysql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U digi -d digikilometer']
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u digi -pdigi_dev_password --silent']
       interval: 5s
       timeout: 5s
-      retries: 12
+      retries: 24
+      start_period: 25s
 
   setup:
-    image: node:22
+    build:
+      context: '${BASE44_PROJECT_ROOT:-.}'
+      dockerfile: Dockerfile
     restart: 'no'
-    working_dir: /app/server
+    working_dir: /app
     volumes:
-      - '${BASE44_PROJECT_ROOT}:/app'
-      - server_modules:/app/server/node_modules
+      - '${BASE44_PROJECT_ROOT:-.}:/app'
     environment:
-      DATABASE_URL: postgres://digi:digi_dev_password@db:5432/digikilometer
-      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: '3306'
+      DB_DATABASE: digikilometer
+      DB_USERNAME: digi
+      DB_PASSWORD: digi_dev_password
+      APP_DEBUG: '1'
     env_file:
       - ./.env.base44-defaults
       - /run/base44/app.env
-    command: ['sh', '-ec', 'npm install --no-audit --no-fund && node src/db/setup.js']
+    command: ['sh', '-ec', 'php database/install.php']
     depends_on:
       db:
         condition: service_healthy
 
-  api:
-    image: node:22
+  web:
+    build:
+      context: '${BASE44_PROJECT_ROOT:-.}'
+      dockerfile: Dockerfile
     restart: on-failure
-    working_dir: /app/server
+    working_dir: /app
     volumes:
-      - '${BASE44_PROJECT_ROOT}:/app'
-      - server_modules:/app/server/node_modules
-      - uploads:/data/uploads
+      - '${BASE44_PROJECT_ROOT:-.}:/app'
+      - uploads_data:/app/public/uploads
     environment:
-      DATABASE_URL: postgres://digi:digi_dev_password@db:5432/digikilometer
-      NODE_ENV: development
-      PORT: '4000'
-      UPLOAD_DIR: /data/uploads
+      DB_HOST: db
+      DB_PORT: '3306'
+      DB_DATABASE: digikilometer
+      DB_USERNAME: digi
+      DB_PASSWORD: digi_dev_password
+      APP_DEBUG: '1'
+      PHP_CLI_SERVER_WORKERS: '4'
     env_file:
       - ./.env.base44-defaults
       - /run/base44/app.env
-    command: ['sh', '-ec', 'npm install --no-audit --no-fund && exec node --watch src/index.js']
+    ports:
+      - '3000:8000'
+    command: ['sh', '-ec', 'exec php -S 0.0.0.0:8000 -t public public/index.php']
     depends_on:
       setup:
         condition: service_completed_successfully
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'node -e "fetch(\"http://127.0.0.1:4000/api/health\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
-        ]
+      test: ['CMD', 'php', '-r', 'exit(@file_get_contents("http://127.0.0.1:8000/health") === "ok" ? 0 : 1);']
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 40s
-
-  web:
-    image: node:22
-    restart: on-failure
-    working_dir: /app/client
-    volumes:
-      - '${BASE44_PROJECT_ROOT}:/app'
-      - client_modules:/app/client/node_modules
-    environment:
-      - BASE44_PREVIEW_MODE
-      - BASE44_SANDBOX_HOST_DOMAIN
-      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
-      - API_URL=http://api:4000
-    command:
-      ['sh', '-ec', 'npm install --no-audit --no-fund && exec npx vite --host 0.0.0.0 --port 5173 --strictPort']
-    ports:
-      - '3000:5173'
-    depends_on:
-      api:
-        condition: service_healthy
-    healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'node -e "fetch(\"http://127.0.0.1:5173/\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 40s
+      start_period: 20s
 
 volumes:
   db_data:
-  server_modules:
-  client_modules:
-  uploads:
+  uploads_data:

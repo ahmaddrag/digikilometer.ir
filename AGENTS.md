@@ -4,9 +4,12 @@ Persian (RTL) automotive e-commerce store for instrument clusters and digital da
 
 ## Stack
 
-- `client/` — React 18 + Vite 6 + Tailwind 3 + React Router. Persian RTL UI, Vazirmatn font (self-hosted at `client/public/fonts/Vazirmatn.woff2`).
-- `server/` — Express 4 API on port 4000, PostgreSQL 16 via `pg`, cookie-based JWT auth (`bcryptjs`).
-- Images live in `client/public/images/` (AI-generated demo product/cluster photography).
+- **PHP 8.2 (no framework)** with a small MVC layer: `public/index.php` → `app/Router.php` → controllers.
+- **MySQL 8** via PDO (`app/Database.php`), prepared statements only.
+- **Server-rendered templates** in `views/` (layouts + partials + components; `view()` / `partial()` / `component()` helpers in `app/helpers.php`). No React, no SPA, no build step.
+- **CSS**: hand-written with design tokens (`public/assets/css/app.css`, brand `#E51B2B`, night `#11151D`).
+- **JS**: vanilla (`public/assets/js/app.js`) — hero slider, search autocomplete, cart AJAX, shop filters, tabs, gallery, dependent vehicle selects, admin chart.
+- Font: Vazirmatn self-hosted at `public/fonts/Vazirmatn.woff2`. Demo imagery in `public/images/`.
 
 ## Run (sandbox)
 
@@ -14,18 +17,19 @@ Persian (RTL) automotive e-commerce store for instrument clusters and digital da
 docker compose -f docker-compose.base44.yml up -d --build
 ```
 
-- `db` — Postgres, data in the `db_data` volume.
-- `setup` — one-shot: creates the schema and seeds demo data only when `products` is empty.
-- `api` — Express (`node --watch`), health at `/api/health`.
-- `web` — Vite dev server, published on host port **3000** (container 5173) and proxying `/api` + `/uploads` to `api`.
+- `db` — MySQL 8, data in `db_data` volume, utf8mb4.
+- `setup` — one-shot `php database/install.php` (migrations + demo seed, idempotent).
+- `web` — PHP built-in server on host port **3000**, source bind-mounted from `${BASE44_PROJECT_ROOT}`, uploads in `uploads_data` volume.
+- Health: `GET /health` → `ok`.
 
-To re-apply schema changes or re-seed questions without dropping data:
+Re-run schema/seed without dropping data:
 
 ```sh
-docker compose -f docker-compose.base44.yml exec -T api node src/db/setup.js
+docker compose -f docker-compose.base44.yml exec -T web php database/migrate.php
+docker compose -f docker-compose.base44.yml exec -T web php database/seed.php   # seeds only when tables are empty
 ```
 
-`server/src/db/setup.js` is idempotent (`CREATE TABLE IF NOT EXISTS`); seeding of products only runs on an empty catalog.
+> The previous stack used Postgres; its volume was removed when the app moved to MySQL. Do not reuse a Postgres data volume with the MySQL service.
 
 ## Demo accounts (seeded)
 
@@ -36,18 +40,29 @@ Change these before any real deployment.
 
 ## Important behaviour
 
-- **Payments are test mode only.** No Iranian gateway (e.g. Zarinpal) is connected. `POST /api/orders/:code/test-pay` marks an order paid and decrements stock; the UI labels it «پرداخت آزمایشی». Replace this with a real gateway callback flow in production.
-- **Uploads**: admin image uploads are base64 POSTs to `/api/admin/upload`, written to the `uploads` volume (`/data/uploads`) and served at `/uploads/...`. Vite proxies `/uploads` to the API.
-- **Cart**: guest cart lives in `localStorage` (`dk_cart_v1`); on login it is merged into the server cart. Checkout re-validates prices and stock server-side.
-- **Settings** are cached client-side (`client/src/lib/settings.js`) so the header/footer don't re-fetch on every navigation; the admin settings page updates the cache after saving.
-- **Vite host allowlist**: `client/vite.config.js` appends `.${BASE44_SANDBOX_HOST_DOMAIN}` so the preview proxy host is accepted. Compose passes that variable to `web`.
-- **Database credentials** in compose are local development values only. `JWT_SECRET` comes from `.env.base44-defaults` (dev placeholder) overridden by `/run/base44/app.env`.
+- **Payments are test mode only.** `app/Services/PaymentService.php` marks orders paid with a `TEST-…` reference; `app/Services/Payment/ZarinpalDriver.php` is a stub and never fakes a successful real payment. UI labels it «پرداخت آزمایشی». Cash on delivery is a separate method.
+- **Prices/stock are recomputed server-side** inside a transaction with `SELECT … FOR UPDATE`; the client total is never trusted. Cancelling an order in admin restores stock.
+- **CSRF** is enforced by the router for every non-GET route; all forms include `csrf_field()`, and `app.js` sends the token from `<meta name="csrf-token">` for AJAX calls.
+- **Cart**: guests use `$_SESSION['cart']`; logged-in users use `carts`/`cart_items`. Guest cart merges on login (`CartService::mergeGuestCart`).
+- **Uploads**: admin image uploads validate real MIME (JPG/PNG/WEBP/GIF, ≤5MB) and land in `public/uploads/<folder>/` (Docker volume). Seed images stay in `public/images/`.
+- **Settings** are read through `App\Models\Setting` with a static per-request cache; admin saves invalidate it.
+- **Templates**: `views/layouts/account.php` wraps content in the storefront layout; admin uses `views/layouts/admin.php` with its own sidebar.
+- **Dates** use `jdate()` (Jalali + Persian digits); money uses `toman()`; plain numbers `fa_number()`.
 
 ## Verify
 
 ```sh
-curl -s localhost:3000/api/health
-curl -s localhost:3000/api/home | head -c 200
+curl -s localhost:3000/health
+curl -s localhost:3000/ | head -c 200
+curl -s "localhost:3000/search/suggest?q=دنا"
+curl -s "localhost:3000/shop/filter?category=digital-cluster"
 ```
 
-Check the storefront at `/`, catalog at `/shop`, compatibility search at `/compatibility`, admin panel at `/admin` (admin account required).
+Walk: `/` (slider, categories, product cards), `/shop` (filters/sort AJAX), `/product/dena-plus-digital-cluster` (tabs, reviews), `/compatibility`, `/cart`, `/checkout` (login as demo), `/account`, `/admin` (login as admin: dashboard, products, orders, reviews, settings).
+
+PHP lint all sources inside the container:
+
+```sh
+docker compose -f docker-compose.base44.yml exec -T web sh -c \
+  'find app config routes views database public/index.php -name "*.php" -print0 | xargs -0 -n1 php -l'
+```
