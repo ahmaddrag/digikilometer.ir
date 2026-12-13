@@ -1,0 +1,102 @@
+name: app
+
+services:
+  db:
+    image: postgres:16
+    restart: on-failure
+    environment:
+      POSTGRES_USER: digi
+      POSTGRES_PASSWORD: digi_dev_password
+      POSTGRES_DB: digikilometer
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U digi -d digikilometer']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  setup:
+    image: node:22
+    restart: 'no'
+    working_dir: /app/server
+    volumes:
+      - '${BASE44_PROJECT_ROOT}:/app'
+      - server_modules:/app/server/node_modules
+    environment:
+      DATABASE_URL: postgres://digi:digi_dev_password@db:5432/digikilometer
+      NODE_ENV: development
+    env_file:
+      - ./.env.base44-defaults
+      - /run/base44/app.env
+    command: ['sh', '-ec', 'npm install --no-audit --no-fund && node src/db/setup.js']
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: node:22
+    restart: on-failure
+    working_dir: /app/server
+    volumes:
+      - '${BASE44_PROJECT_ROOT}:/app'
+      - server_modules:/app/server/node_modules
+      - uploads:/data/uploads
+    environment:
+      DATABASE_URL: postgres://digi:digi_dev_password@db:5432/digikilometer
+      NODE_ENV: development
+      PORT: '4000'
+      UPLOAD_DIR: /data/uploads
+    env_file:
+      - ./.env.base44-defaults
+      - /run/base44/app.env
+    command: ['sh', '-ec', 'npm install --no-audit --no-fund && exec node --watch src/index.js']
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(\"http://127.0.0.1:4000/api/health\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+
+  web:
+    image: node:22
+    restart: on-failure
+    working_dir: /app/client
+    volumes:
+      - '${BASE44_PROJECT_ROOT}:/app'
+      - client_modules:/app/client/node_modules
+    environment:
+      - BASE44_PREVIEW_MODE
+      - BASE44_SANDBOX_HOST_DOMAIN
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
+      - API_URL=http://api:4000
+    command:
+      ['sh', '-ec', 'npm install --no-audit --no-fund && exec npx vite --host 0.0.0.0 --port 5173 --strictPort']
+    ports:
+      - '3000:5173'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(\"http://127.0.0.1:5173/\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+
+volumes:
+  db_data:
+  server_modules:
+  client_modules:
+  uploads:

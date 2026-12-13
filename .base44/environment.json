@@ -1,0 +1,13 @@
+{
+  "previewPort": 3000,
+  "healthPath": "/",
+  "startCommand": "docker compose -f docker-compose.base44.yml up -d",
+  "secrets": [
+    {
+      "name": "JWT_SECRET",
+      "description": "Signs authentication session cookies for the API",
+      "requiredAtBoot": true,
+      "generatedForDevelopment": true
+    }
+  ]
+}
